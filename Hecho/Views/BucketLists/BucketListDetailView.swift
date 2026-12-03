@@ -8,11 +8,13 @@ struct BucketListDetailView: View {
     @State private var model: BucketListDetailViewModel?
     @AppStorage("listDetail.layout") private var layout: Layout = .list
     @State private var confirmDelete = false
+    @State private var navCollapsed = false
 
     enum Layout: String { case list, grid }
 
     var body: some View {
         ScrollView {
+            ScrollThresholdReader(threshold: 230, isPast: $navCollapsed)
             if let model {
                 switch model.state {
                 case .loading: LoadingPlaceholder(height: 320).padding(Theme.Spacing.screen)
@@ -26,10 +28,11 @@ struct BucketListDetailView: View {
                 }
             }
         }
+        .coordinateSpace(name: ScrollThresholdReader.space)
         .ignoresSafeArea(edges: .top)
         .paperBackground()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .heroNavigationBar(collapsed: navCollapsed)
         .toolbar { toolbar }
         .task(id: env.changes.version) {
             if model == nil { model = BucketListDetailViewModel(listID: listID, env: env) }
@@ -136,6 +139,7 @@ private struct ExperienceSection: View {
     let model: BucketListDetailViewModel
     let layout: BucketListDetailView.Layout
     @Environment(Router.self) private var router
+    @State private var undoTarget: Experience?
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
     var body: some View {
@@ -159,7 +163,7 @@ private struct ExperienceSection: View {
                                               participants: e.participantIDs.compactMap { model.people[$0] },
                                               commentCount: model.commentCounts[e.id] ?? 0,
                                               canToggle: model.canEdit) {
-                                    Task { await model.toggleComplete(e) }
+                                    if e.isCompleted { undoTarget = e } else { router.present(.completeExperience(e.id)) }
                                 }
                             }
                             .buttonStyle(.card)
@@ -168,6 +172,11 @@ private struct ExperienceSection: View {
                     .padding(.horizontal, Theme.Spacing.screen)
                 }
             }
+            .confirmationDialog("Mark “\(undoTarget?.title ?? "")” as not done?",
+                                isPresented: Binding(get: { undoTarget != nil }, set: { if !$0 { undoTarget = nil } }),
+                                titleVisibility: .visible, presenting: undoTarget) { e in
+                Button("Mark as not done") { Task { await model.markNotDone(e) } }
+            } message: { _ in Text("Any memories you saved for it stay in your scrapbook.") }
         }
     }
 }

@@ -83,8 +83,12 @@ and drives `tier`. Feature gates already call `isUnlocked(_:)`.
 ## Milestone status
 
 - **Milestone 1** (done): project, design system, navigation, onboarding, Home, Profile (with edit and Settings).
-- Already functional ahead of schedule: list create/edit/delete/duplicate/reorder/search/filter, list detail
-  (list/grid), experience create/edit with MapKit place search, mark done, memory scrapbook page with
-  reactions and comments, Discover (search, filters, follow, save ideas), Map with filters.
-- Next: memory-creation flow with multi-photo/video and "Help me tell this story" (M3), collaborator
+- **Milestone 2** (done): list create/edit/delete/duplicate/reorder/search/filter; list detail (list/grid,
+  progress, collaborators, comment counts); experience create/edit with MapKit place search; and the
+  **"Hecho!" completion flow** (`CompleteExperienceView`): checking an experience off opens a sheet with a
+  stamp animation, completion date, place (with an opt-in map pin), who was there, a short note and memory
+  visibility, then either saves a memory or just checks it off. Un-checking asks first and keeps memories.
+- Already functional ahead of schedule: memory scrapbook page with reactions and comments, Discover
+  (search, filters, follow, save ideas), Map with filters.
+- Next: multi-photo/video memories with captions and "Help me tell this story" (M3), collaborator
   invite and role management UI (M4), calendar and reminders UI (M5).

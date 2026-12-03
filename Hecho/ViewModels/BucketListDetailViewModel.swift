@@ -52,12 +52,10 @@ final class BucketListDetailViewModel {
         catch { errorMessage = error.localizedDescription; return false }
     }
 
-    func toggleComplete(_ e: Experience) async {
+    /// Completing goes through `CompleteExperienceView`; this only reverts. Memories are kept.
+    func markNotDone(_ e: Experience) async {
         guard canEdit else { return }
-        var e = e
-        e.isCompleted.toggle()
-        e.completedAt = e.isCompleted ? .now : nil
-        do { try await env.experiences.save(e) } catch { errorMessage = error.localizedDescription }
+        do { try await env.markNotDone(e) } catch { errorMessage = error.localizedDescription }
     }
 
     var shareText: String {

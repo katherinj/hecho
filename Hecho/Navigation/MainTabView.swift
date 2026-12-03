@@ -68,6 +68,7 @@ struct SheetDestination: View {
         case .editList(let id): ListEditorView(listID: id)
         case .newExperience(let listID, let suggestion): ExperienceEditorView(experienceID: nil, preselectedListID: listID, suggestion: suggestion)
         case .editExperience(let id): ExperienceEditorView(experienceID: id, preselectedListID: nil, suggestion: nil)
+        case .completeExperience(let id): CompleteExperienceView(experienceID: id)
         case .editProfile: EditProfileView()
         }
     }

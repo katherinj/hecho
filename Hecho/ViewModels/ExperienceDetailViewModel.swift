@@ -39,17 +39,10 @@ final class ExperienceDetailViewModel {
         } catch { state = .failed(error.localizedDescription) }
     }
 
-    func toggleComplete() async {
-        guard canEdit, var e = experience else { return }
-        e.isCompleted.toggle()
-        e.completedAt = e.isCompleted ? .now : nil
-        do {
-            try await env.experiences.save(e)
-            if e.isCompleted {
-                try await env.social.record(ActivityItem(actorID: env.session.userID, kind: .completedExperience,
-                                                         summary: "checked off “\(e.title)”", bucketListID: e.bucketListID, experienceID: e.id))
-            }
-        } catch { errorMessage = error.localizedDescription }
+    /// Completing goes through `CompleteExperienceView`; this only reverts. Memories are kept.
+    func markNotDone() async {
+        guard canEdit, let e = experience else { return }
+        do { try await env.markNotDone(e) } catch { errorMessage = error.localizedDescription }
     }
 
     func delete() async -> Bool {

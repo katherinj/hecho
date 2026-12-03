@@ -83,3 +83,32 @@ extension UUID {
         return Double.random(in: -range...range, using: &g)
     }
 }
+
+/// Flips `isPast` when a ScrollView has scrolled beyond `threshold` points.
+/// Place it first inside the ScrollView and name the ScrollView's space `ScrollThresholdReader.space`.
+struct ScrollThresholdReader: View {
+    static let space = "hecho.scroll"
+    var threshold: CGFloat
+    @Binding var isPast: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear.onChange(of: geo.frame(in: .named(Self.space)).minY, initial: true) { _, y in
+                let past = -y > threshold
+                if past != isPast { isPast = past }
+            }
+        }
+        .frame(height: 0)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Transparent navigation bar over a hero image that turns to paper once the hero has scrolled away,
+    /// so the back button never sits on top of content.
+    func heroNavigationBar(collapsed: Bool) -> some View {
+        toolbarBackground(Theme.Colors.background, for: .navigationBar)
+            .toolbarBackground(collapsed ? .visible : .hidden, for: .navigationBar)
+            .animation(.easeOut(duration: 0.2), value: collapsed)
+    }
+}
