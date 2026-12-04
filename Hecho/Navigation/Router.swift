@@ -40,6 +40,7 @@ enum SheetRoute: Identifiable, Hashable {
     case editList(UUID)
     case newExperience(listID: UUID?, suggestion: ExperienceSuggestion?)
     case editExperience(UUID)
+    case completeExperience(UUID)
     case editProfile
 
     var id: String {
@@ -49,6 +50,7 @@ enum SheetRoute: Identifiable, Hashable {
         case .editList(let id): "editList-\(id)"
         case .newExperience(let id, let s): "newExperience-\(id?.uuidString ?? "")-\(s?.id.uuidString ?? "")"
         case .editExperience(let id): "editExperience-\(id)"
+        case .completeExperience(let id): "completeExperience-\(id)"
         case .editProfile: "editProfile"
         }
     }

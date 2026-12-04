@@ -3,6 +3,16 @@
 A native iOS (SwiftUI, iOS 17+) social bucket list and memory scrapbook.
 *Hecho* is Spanish for "done".
 
+## See it in action
+
+Recorded on the iPhone 16 Pro simulator from the current build.
+
+| Onboarding | Home & tabs | Add an experience | "Hecho!" moment |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/onboarding.gif" width="200" alt="Onboarding: welcome, interests and profile setup"> | <img src="docs/media/app-tour.gif" width="200" alt="Home, My Lists, Discover, Map and Profile tabs"> | <img src="docs/media/add-experience.gif" width="200" alt="Adding an experience with MapKit place search"> | <img src="docs/media/hecho-completion.gif" width="200" alt="Checking off an experience: stamp animation, note, and the saved memory page"> |
+| Interests, profile and sample data | Scrapbook Home, lists, map, profile and badges | Title, category and a MapKit place search | Stamp animation, journal note and visibility, then the memory page |
+| *Milestone 1* | *Milestone 1* | *Milestone 2* | *Milestone 2* |
+
 ## Running
 
 Open `Hecho.xcodeproj` in Xcode 16+ and run the **Hecho** scheme on an iPhone simulator.
@@ -35,6 +45,8 @@ Hecho/
     Location/       MapKit place search
     Subscriptions/  EntitlementService (StoreKit 2 seam)
   Resources/      Assets, SampleData
+docs/media/       README GIFs
+scripts/          video-to-gif.swift (turns simulator recordings into README GIFs)
 ```
 
 **Data flow.** Views → view models → *repository protocols* → `LocalStore` (SwiftData).
@@ -80,11 +92,25 @@ user's session token and checks Premium. Then construct `BackendAIService(baseUR
 `StoreKitEntitlementService` that observes `Transaction.currentEntitlements` / `Transaction.updates`
 and drives `tier`. Feature gates already call `isUnlocked(_:)`.
 
+## Updating the GIFs
+
+No ffmpeg needed. The converter uses AVFoundation and ImageIO, collapses idle pauses, and keeps GIFs to a few MB.
+
+```bash
+xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
+xcrun simctl io booted recordVideo --codec=h264 demo.mov   # Ctrl-C to stop
+swift scripts/video-to-gif.swift demo.mov docs/media/demo.gif --start 2 --end 30
+```
+
 ## Milestone status
 
 - **Milestone 1** (done): project, design system, navigation, onboarding, Home, Profile (with edit and Settings).
-- Already functional ahead of schedule: list create/edit/delete/duplicate/reorder/search/filter, list detail
-  (list/grid), experience create/edit with MapKit place search, mark done, memory scrapbook page with
-  reactions and comments, Discover (search, filters, follow, save ideas), Map with filters.
-- Next: memory-creation flow with multi-photo/video and "Help me tell this story" (M3), collaborator
+- **Milestone 2** (done): list create/edit/delete/duplicate/reorder/search/filter; list detail (list/grid,
+  progress, collaborators, comment counts); experience create/edit with MapKit place search; and the
+  **"Hecho!" completion flow** (`CompleteExperienceView`): checking an experience off opens a sheet with a
+  stamp animation, completion date, place (with an opt-in map pin), who was there, a short note and memory
+  visibility, then either saves a memory or just checks it off. Un-checking asks first and keeps memories.
+- Already functional ahead of schedule: memory scrapbook page with reactions and comments, Discover
+  (search, filters, follow, save ideas), Map with filters.
+- Next: multi-photo/video memories with captions and "Help me tell this story" (M3), collaborator
   invite and role management UI (M4), calendar and reminders UI (M5).

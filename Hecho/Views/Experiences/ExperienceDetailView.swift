@@ -8,9 +8,12 @@ struct ExperienceDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: ExperienceDetailViewModel?
     @State private var confirmDelete = false
+    @State private var navCollapsed = false
+    @State private var confirmUndo = false
 
     var body: some View {
         ScrollView {
+            ScrollThresholdReader(threshold: 250, isPast: $navCollapsed)
             if let model {
                 switch model.state {
                 case .loading: LoadingPlaceholder(height: 320).padding(Theme.Spacing.screen)
@@ -22,10 +25,11 @@ struct ExperienceDetailView: View {
                 }
             }
         }
+        .coordinateSpace(name: ScrollThresholdReader.space)
         .ignoresSafeArea(edges: .top)
         .paperBackground()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .heroNavigationBar(collapsed: navCollapsed)
         .toolbar {
             if let model, model.canEdit {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -48,6 +52,9 @@ struct ExperienceDetailView: View {
         .confirmationDialog("Delete this experience?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { Task { if await model?.delete() == true { dismiss() } } }
         } message: { Text("Any memories attached to it will be deleted too.") }
+        .confirmationDialog("Mark as not done?", isPresented: $confirmUndo, titleVisibility: .visible) {
+            Button("Mark as not done") { Task { await model?.markNotDone() } }
+        } message: { Text("Any memories you saved for it stay in your scrapbook.") }
         .alert("Hmm", isPresented: Binding(get: { model?.errorMessage != nil }, set: { if !$0 { model?.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(model?.errorMessage ?? "") }
@@ -78,12 +85,19 @@ struct ExperienceDetailView: View {
             details(model, e)
 
             if model.canEdit {
-                Button { Task { await model.toggleComplete() } } label: {
-                    Label(e.isCompleted ? "Mark as not done" : "Mark it hecho",
-                          systemImage: e.isCompleted ? "arrow.uturn.backward" : "checkmark.seal")
+                VStack(spacing: Theme.Spacing.sm) {
+                    Button { router.present(.completeExperience(e.id)) } label: {
+                        Label(e.isCompleted ? "Add a memory" : "Mark it hecho",
+                              systemImage: e.isCompleted ? "book.closed" : "checkmark.seal")
+                    }
+                    .buttonStyle(e.isCompleted ? AnyButtonStyle(.secondary) : AnyButtonStyle(.primary))
+                    if e.isCompleted {
+                        Button("Mark as not done") { confirmUndo = true }
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.Colors.inkSecondary)
+                            .frame(minHeight: 44)
+                    }
                 }
-                .buttonStyle(e.isCompleted ? AnyButtonStyle(.secondary) : AnyButtonStyle(.primary))
-                .sensoryFeedback(.success, trigger: e.isCompleted)
                 .padding(.horizontal, Theme.Spacing.screen)
             }
 
